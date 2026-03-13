@@ -60,6 +60,19 @@ func (s *Symbolizer) SymbolizeElfVirtOffsets(addrs []uint64, path string, option
 	return s.processSyms(C.blaze_symbolize_elf_virt_offsets(s.s, &elf.source, caddr, clen))
 }
 
+func (s *Symbolizer) SymbolizeElfFileOffsets(addrs []uint64, path string, options ...ElfSourceOption) ([]Sym, error) {
+	elf := newElfSource(path)
+	defer cleanupElfSourceStruct(&elf.source)
+
+	for _, option := range options {
+		option(elf)
+	}
+
+	caddr, clen := addrsToPtr(addrs)
+
+	return s.processSyms(C.blaze_symbolize_elf_file_offsets(s.s, &elf.source, caddr, clen))
+}
+
 // SymbolizeGsymFileVirtOffsets symbolizes virtual offsets in a Gsym file.
 // See: https://docs.rs/blazesym-c/latest/blazesym_c/fn.blaze_symbolize_gsym_file_virt_offsets.html
 func (s *Symbolizer) SymbolizeGsymFileVirtOffsets(addrs []uint64, path string) ([]Sym, error) {
